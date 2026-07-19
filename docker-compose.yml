@@ -1,11 +1,25 @@
 version: "3.8"
 
 services:
+  # Google Cloud Datastore Emulator
+  datastore-emulator:
+    image: gcr.io/google.com/cloudsdktool/google-cloud-cli:emulators
+    ports:
+      - "8081:8081"
+    command: gcloud beta emulators datastore start --project=local-project --host-port=0.0.0.0:8081 --no-store-on-disk
+    environment:
+      - CLOUDSDK_CORE_PROJECT=local-project
+
+  # Flask Web Application inside Docker
   web:
     build: .
     ports:
       - "8080:8080"
     environment:
+      - DATASTORE_EMULATOR_HOST=datastore-emulator:8081
+      - GOOGLE_CLOUD_PROJECT=local-project
       - HOST=0.0.0.0
       - PORT=8080
       - DEBUG=True
+    depends_on:
+      - datastore-emulator

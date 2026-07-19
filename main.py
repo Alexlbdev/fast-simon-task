@@ -1,20 +1,29 @@
-import datetime
-from flask import Flask, render_template
+from flask import Flask, Response
 from config import HOST, PORT, DEBUG
+from controllers.kv_controller import storage_api
 
 app = Flask(__name__)
 
+app.register_blueprint(storage_api)
+
 
 @app.route("/")
-def root():
-    # Use static information to inflate the template.
-    dummy_times = [
-        datetime.datetime(2018, 1, 1, 10, 0, 0),
-        datetime.datetime(2018, 1, 2, 10, 30, 0),
-        datetime.datetime(2018, 1, 3, 11, 0, 0),
-    ]
+def index() -> Response:
+    return Response(
+        "Simple GAE DB is running.\n"
+        "Available endpoints: /get, /set",
+        mimetype="text/plain"
+    )
 
-    return render_template("index.html", times=dummy_times)
+
+@app.errorhandler(404)
+def not_found(_: Exception) -> Response:
+    return Response("Not Found", status=404, mimetype="text/plain")
+
+
+@app.errorhandler(500)
+def internal_error(_: Exception) -> Response:
+    return Response("Internal Server Error", status=500, mimetype="text/plain")
 
 
 if __name__ == "__main__":
